@@ -1,0 +1,33 @@
+SHARLY PARA MAC (beta)
+Envía textos y archivos entre tu Mac y tu teléfono por la Wi-Fi de casa.
+https://github.com/JuanelSincopado/sharly
+
+INSTALAR
+1. Mueve esta carpeta "Sharly" a Documentos (o donde vaya a quedarse).
+   No la dejes en Descargas: si luego la borras, Sharly deja de abrir.
+2. Abre la app Terminal (Launchpad > Otros > Terminal, o Cmd+Espacio y escribe "Terminal").
+3. Escribe  bash  y un espacio, arrastra el archivo "instalar-mac.sh" a la ventana
+   de Terminal y pulsa Enter. Queda algo así:
+       bash /Users/tu-usuario/Documents/Sharly/instalar-mac.sh
+4. El instalador crea la app "Sharly" (en la carpeta Aplicaciones de tu usuario).
+   Si te falta PowerShell 7, abre su página de descarga: instala el archivo .pkg
+   (arm64 si tu Mac tiene chip Apple M1/M2/M3…, x64 si es Intel).
+5. Abre Sharly desde Launchpad. Si macOS pregunta si "pwsh" puede aceptar
+   conexiones entrantes, pulsa "Permitir".
+6. Escanea con el teléfono el código QR que aparece (misma Wi-Fi).
+
+USO
+- Abrir Sharly: abre la app Sharly. Se abre en tu navegador.
+- Si ya está funcionando, al abrir la app eliges: Abrir Sharly, Carpeta de
+  recibidos o Detener Sharly. Ahí también ves el PIN de acceso.
+- Los archivos recibidos quedan en la carpeta "inbox" dentro de esta carpeta.
+- Para que arranque al encender el Mac: Ajustes del Sistema > General >
+  Ítems de inicio > "+" > elige Sharly.
+
+DIFERENCIAS CON WINDOWS
+- No hay ícono en la barra de menús ni avisos al recibir algo (por ahora).
+- Sharly se abre en una pestaña de tu navegador en lugar de en su propia ventana.
+
+DESINSTALAR
+1. Abre Sharly > Detener Sharly.
+2. Borra la app Sharly (carpeta Aplicaciones de tu usuario) y esta carpeta.

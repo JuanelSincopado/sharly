@@ -8,8 +8,11 @@ Sin cables, sin cuentas, sin subir nada a internet y sin instalar nada en el tel
 </p>
 
 <p align="center">
-  <a href="https://github.com/JuanelSincopado/sharly/releases/latest/download/Sharly.zip"><b>⬇️ Descargar Sharly para Windows</b></a>
-  &nbsp;·&nbsp; <a href="#instalación-paso-a-paso">Cómo instalarlo</a>
+  <a href="https://github.com/JuanelSincopado/sharly/releases/latest/download/Sharly.zip"><b>⬇️ Descargar para Windows</b></a>
+  &nbsp;·&nbsp; <a href="https://github.com/JuanelSincopado/sharly/releases/latest/download/Sharly-mac.zip"><b>⬇️ Descargar para Mac (beta)</b></a>
+  <br>
+  <a href="#instalación-paso-a-paso">Instalar en Windows</a>
+  &nbsp;·&nbsp; <a href="#instalación-en-mac-beta">Instalar en Mac</a>
   &nbsp;·&nbsp; <a href="#preguntas-frecuentes">Preguntas frecuentes</a>
 </p>
 
@@ -17,9 +20,10 @@ Sin cables, sin cuentas, sin subir nada a internet y sin instalar nada en el tel
 
 ## Qué es
 
-Sharly es una pequeña app que convierte tu PC con Windows en un "buzón" privado al que puedes acceder desde tu teléfono. Escaneas un código QR con la cámara del teléfono y, desde ese momento, todo lo que envíes desde uno aparece en el otro: una foto, un PDF, un enlace o un texto para copiar.
+Sharly es una pequeña app que convierte tu computadora (Windows o Mac) en un "buzón" privado al que puedes acceder desde tu teléfono. Escaneas un código QR con la cámara del teléfono y, desde ese momento, todo lo que envíes desde uno aparece en el otro: una foto, un PDF, un enlace o un texto para copiar.
 
-- **PC:** Windows 10 u 11. No hay que instalar Node, Python, Java ni nada más: usa PowerShell, que ya viene con Windows.
+- **Windows:** Windows 10 u 11. No hay que instalar Node, Python, Java ni nada más: usa PowerShell, que ya viene con Windows.
+- **Mac (beta):** macOS con [PowerShell 7](https://aka.ms/powershell-release?tag=stable) (gratis, de Microsoft, se instala una vez). Ver [Instalación en Mac](#instalación-en-mac-beta).
 - **Teléfono:** cualquier marca y modelo (Android, iPhone…). Se usa desde el navegador, no hace falta instalar ninguna app.
 - **Red:** la PC y el teléfono tienen que estar conectados a la misma Wi‑Fi.
 
@@ -83,13 +87,16 @@ flowchart LR
 
 | Archivo | Qué hace |
 |---|---|
-| `server.ps1` | Servidor HTTP sobre TCP, sin dependencias. Guarda lo que se envía, controla el PIN, las sesiones y los dispositivos, y bloquea peticiones de otras webs (CSRF / DNS rebinding). |
+| `server.ps1` | Servidor HTTP sobre TCP, sin dependencias (funciona con Windows PowerShell 5.1 y con PowerShell 7 en Windows y Mac). Guarda lo que se envía, controla el PIN, las sesiones y los dispositivos, y bloquea peticiones de otras webs (CSRF / DNS rebinding). |
 | `app.ps1` | Lanzador: arranca el servidor sin consola, abre la ventana, gestiona el ícono de la bandeja, crea los accesos directos y el paquete para otra PC. |
 | `index.html` | La app (en la PC y en el teléfono): compartir, código QR, dispositivos y tema claro/oscuro. |
 | `pin.html` | Pantalla para escribir el PIN y poner nombre al dispositivo. |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png`, `icon.ico` | Íconos y soporte para "Agregar a pantalla de inicio" en el teléfono. |
 | `instalar.bat` | Desbloquea los archivos, crea los accesos directos y abre Sharly. |
 | `empaquetar.bat` | Crea `Sharly.zip` en el Escritorio para llevar la app a otra PC. |
+| `mac/sharly-mac.sh` | Mac: arranca, detiene y abre Sharly (lo usa la app Sharly). |
+| `mac/instalar-mac.sh` | Mac: quita la marca de "descargado", crea la app Sharly y comprueba PowerShell 7. |
+| `mac/empaquetar-mac.ps1` | Crea `Sharly-mac.zip` (se ejecuta en Windows, para publicar la versión de Mac). |
 
 Al usar Sharly se crean estos archivos, que **son tuyos y nunca se comparten** (no están en el repositorio ni en el `.zip`): `auth.json` (PIN y dispositivos), `items.json` (historial), `inbox/` (archivos recibidos) y `app-error.log`.
 
@@ -148,6 +155,64 @@ Algunos equipos con Windows 11 tienen activado el **Control inteligente de aplic
 
 ---
 
+## Instalación en Mac (beta)
+
+> **Beta:** la versión de Mac usa exactamente el mismo servidor que la de Windows (probado con PowerShell 7), pero el lanzador para Mac todavía no se ha probado en muchos equipos. Si algo no funciona, [abre un issue](https://github.com/JuanelSincopado/sharly/issues) contando qué pasó.
+
+En Mac, Sharly se abre en tu navegador y se controla desde una app llamada **Sharly** que crea el instalador. Igual que en Windows, el teléfono no necesita instalar nada.
+
+### 1. Instala PowerShell 7 (una sola vez)
+
+Sharly usa PowerShell 7, un programa gratuito y firmado de Microsoft.
+
+1. Entra en la [página de descargas de PowerShell](https://aka.ms/powershell-release?tag=stable) y baja hasta **Assets**.
+2. Descarga el archivo `.pkg` que corresponda a tu Mac:
+   - **Chip Apple** (M1, M2, M3, M4…): el que termina en `osx-arm64.pkg`.
+   - **Procesador Intel**: el que termina en `osx-x64.pkg`.
+
+   (¿No sabes cuál tienes? Menú  → *Acerca de esta Mac*: dice "Chip Apple M…" o "Procesador Intel…".)
+3. Ábrelo e instálalo como cualquier programa.
+
+> Con Homebrew también vale: `brew install --cask powershell`
+
+### 2. Descarga Sharly y déjalo en un lugar fijo
+
+1. Descarga **[Sharly-mac.zip](https://github.com/JuanelSincopado/sharly/releases/latest/download/Sharly-mac.zip)**. Safari lo descomprime solo; si no, haz doble clic en el `.zip`.
+2. **Mueve la carpeta `Sharly` a Documentos** (o donde vaya a quedarse). No la dejes en Descargas: la app apunta a esta carpeta.
+
+### 3. Ejecuta el instalador desde Terminal
+
+macOS bloquea los programas descargados que no están firmados por Apple. Ejecutar el instalador desde Terminal evita ese bloqueo, y el propio instalador quita la marca de "descargado de internet" al resto de archivos.
+
+1. Abre **Terminal** (⌘ + Espacio, escribe *Terminal* y pulsa Enter).
+2. Escribe `bash ` (con un espacio al final), **arrastra el archivo `instalar-mac.sh`** desde la carpeta Sharly a la ventana de Terminal y pulsa **Enter**. Queda algo así:
+   ```bash
+   bash /Users/tu-usuario/Documents/Sharly/instalar-mac.sh
+   ```
+3. Si macOS pregunta si Terminal puede acceder a la carpeta Documentos, pulsa **Permitir**.
+
+El instalador crea la app **Sharly** en la carpeta *Aplicaciones* de tu usuario (también aparece en Launchpad) y la abre.
+
+### 4. Usa Sharly
+
+- **Abrir:** abre la app **Sharly** (Launchpad o Spotlight). Arranca Sharly y lo abre en tu navegador, con el código QR para el teléfono.
+- **Si ya estaba abierto**, la app te ofrece **Abrir Sharly**, **Carpeta de recibidos** o **Detener Sharly**, y te muestra el PIN.
+- Si macOS pregunta si **"pwsh" puede aceptar conexiones entrantes**, pulsa **Permitir**: es lo que deja entrar a tu teléfono.
+- **Que arranque al encender el Mac:** *Ajustes del Sistema → General → Ítems de inicio → +* y elige Sharly.
+
+### Diferencias con Windows
+
+- No hay ícono en la barra de menús ni avisos cuando llega algo (de momento).
+- Sharly se abre en una pestaña de tu navegador en lugar de en su propia ventana.
+- Todo lo demás (QR, PIN, dispositivos, modo oscuro, enviar y recibir) funciona igual.
+
+### Desinstalar en Mac
+
+1. Abre Sharly → **Detener Sharly**.
+2. Borra la app Sharly (carpeta *Aplicaciones* de tu usuario) y la carpeta `Sharly` (incluye tus archivos recibidos: guárdalos antes si los quieres).
+
+---
+
 ## Uso diario
 
 - **Abrir Sharly:** acceso directo *Sharly* del Escritorio o del menú Inicio. Si ya estaba abierto, solo trae la ventana al frente.
@@ -193,16 +258,25 @@ Algunos equipos con Windows 11 tienen activado el **Control inteligente de aplic
 <details>
 <summary><b>¿Funciona en Mac?</b></summary>
 
-**Como dispositivo, sí; como "servidor", todavía no.**
+Sí, de dos formas:
 
-- **Usar un Mac para enviar y recibir con tu PC Windows:** sí. Abre en Safari o Chrome la dirección que muestra Sharly en la PC (o escanea el QR con el iPhone y ábrela en el Mac), escribe el PIN y funciona igual que en el teléfono, con arrastrar archivos incluido.
-- **Instalar Sharly en un Mac** (que el Mac sea el que tiene el QR y guarda los archivos): no está soportado. El servidor usa Windows PowerShell y el lanzador usa piezas que solo existen en Windows (ícono de la bandeja, accesos directos, avisos). Se podría adaptar con PowerShell 7 y un lanzador propio para macOS, pero hoy no existe esa versión.
+- **Instalar Sharly en el Mac** (versión beta): el Mac pasa a ser el "buzón" con el código QR, igual que una PC con Windows. Necesita PowerShell 7. Ver [Instalación en Mac](#instalación-en-mac-beta).
+- **Usar un Mac como dispositivo de otra computadora con Sharly:** abre en Safari o Chrome la dirección que muestra Sharly, escribe el PIN y funciona como en el teléfono, con arrastrar archivos incluido.
+</details>
+
+<details>
+<summary><b>En Mac, el teléfono no logra conectarse</b></summary>
+
+Además de lo de la pregunta "El teléfono escanea el QR pero la página no carga":
+1. *Ajustes del Sistema → Red → Firewall*: si está activado, comprueba que **pwsh** tenga permitidas las conexiones entrantes.
+2. *Ajustes del Sistema → Privacidad y seguridad → Red local*: si aparece **pwsh**, actívalo.
+3. Abre Sharly → si dice "No se pudo iniciar", el mensaje incluye el motivo (por ejemplo, otro programa usando el puerto 8765).
 </details>
 
 <details>
 <summary><b>¿Y en Linux?</b></summary>
 
-Igual que en Mac: un equipo con Linux puede conectarse a una PC con Sharly desde el navegador, pero no puede instalar Sharly.
+Un equipo con Linux puede conectarse a otra computadora con Sharly desde el navegador. Instalar Sharly en Linux no está soportado (el servidor funcionaría con PowerShell 7, pero no hay lanzador para Linux).
 </details>
 
 <details>

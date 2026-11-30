@@ -6,6 +6,8 @@ param([int]$Port = 8765, [hashtable]$State)
 
 $ErrorActionPreference = 'Stop'
 $root  = $PSScriptRoot
+# Funciona con Windows PowerShell 5.1 (Windows) y con PowerShell 7 (Windows y Mac).
+$HostKind = if ($IsMacOS) { 'Mac' } else { 'PC' }
 $inbox = Join-Path $root 'inbox'
 $db    = Join-Path $root 'items.json'
 New-Item -ItemType Directory -Force $inbox | Out-Null
@@ -370,7 +372,7 @@ function Handle-Client($client) {
             # A un dispositivo se le dice cómo se llama, para pedirle un nombre si aún no tiene.
             $me = $null
             if ($device) { $me = @{ id = $device.id; name = $device.name; suggested = (Get-DeviceLabel $device); needsName = (-not $device.name) } }
-            Send-Json $stream @{ urls = @(Get-LanUrls); local = $isLocal; pin = $(if ($isLocal) { $auth.pin } else { $null })
+            Send-Json $stream @{ urls = @(Get-LanUrls); local = $isLocal; host = $HostKind; pin = $(if ($isLocal) { $auth.pin } else { $null })
                                  devices = $(if ($isLocal) { $auth.devices.Count } else { $null }); me = $me }
             return
         }
@@ -443,6 +445,8 @@ function Handle-Client($client) {
             $id = New-Id
             $name = [string]$req.Query['name']
             if (-not $name) { $name = 'archivo' }
+            # Mismos caracteres prohibidos en Windows y en Mac (y nunca rutas).
+            $name = $name -replace '[\\/:*?"<>|\x00-\x1f]', '_'
             foreach ($c in [IO.Path]::GetInvalidFileNameChars()) { $name = $name.Replace([string]$c, '_') }
             $fileName = "$id-$name"
             $fs = [IO.File]::Create((Join-Path $inbox $fileName))

@@ -12,7 +12,7 @@ param([switch]$Background, [switch]$Install, [switch]$Package, [int]$Port = 8765
 $ErrorActionPreference = 'Stop'
 $root    = $PSScriptRoot
 $AppName = 'Sharly'   # debe coincidir con el <title> de index.html (así se encuentra su ventana)
-$AppVersion = '1.0.0'
+$AppVersion = '1.1.0'
 $AppUrl  = "http://localhost:$Port"
 $LinkName = 'Sharly'   # nombre de los accesos directos
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing

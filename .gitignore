@@ -10,3 +10,7 @@ app-error.log
 
 # Paquetes generados con empaquetar.bat
 *.zip
+
+# Versión de Mac: proceso y registro del servidor
+.sharly.pid
+sharly.log
