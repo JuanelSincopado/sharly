@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharly</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b7d6e" id="themeColor">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sharly">
+<style>
+  :root{
+    --bg:#f4f3ef; --surface:#fff; --sunken:#f6f5f2; --line:#e5e3dc;
+    --ink:#1c1e22; --muted:#6b7076; --faint:#9a9ea6;
+    --accent:#0b7d6e; --accent-ink:#0a6f62; --accent-tint:#e3f5f1; --teal-dot:#0f9f8c;
+    --amber:#a9690f; --amber-dot:#e08a1e; --amber-tint:#f8ecd6;
+    --green-dot:#19b36b; --on-accent:#fff;
+    --shadow:rgba(20,22,26,.06); --seg-bg:#eceae4; --seg-active:#fff;
+    --dash:#d6d4cc; --dropbg:#faf9f6;
+    --danger:#b3261e; --danger-tint:#fbe9e7; --danger-line:#efc7c2; --on-danger:#fff;
+    --green-ink:#137a49; --tip-ink:#0a5b50; --amber-icon:#a9690f;
+  }
+  :root[data-theme="dark"]{
+    --bg:#121418; --surface:#1b1e24; --sunken:#23272e; --line:#2c313a;
+    --ink:#e8eaed; --muted:#9aa0a9; --faint:#6b717b;
+    --accent:#2dd4bf; --accent-ink:#5eead4; --accent-tint:#113b37; --teal-dot:#2dd4bf;
+    --amber:#f2b24c; --amber-dot:#f0b254; --amber-tint:#3a2e18;
+    --green-dot:#28c178; --on-accent:#05312c;
+    --shadow:rgba(0,0,0,.4); --seg-bg:#1b1e24; --seg-active:#2b303a;
+    --dash:#3a4049; --dropbg:#16191e;
+      --danger:#ff8a80; --danger-tint:#3a1f1d; --danger-line:#5a2a26; --on-danger:#3a0d0a;
+      --green-ink:#4ade80; --tip-ink:#99f6e4; --amber-icon:#f2b24c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121418; --surface:#1b1e24; --sunken:#23272e; --line:#2c313a;
+      --ink:#e8eaed; --muted:#9aa0a9; --faint:#6b717b;
+      --accent:#2dd4bf; --accent-ink:#5eead4; --accent-tint:#113b37; --teal-dot:#2dd4bf;
+      --amber:#f2b24c; --amber-dot:#f0b254; --amber-tint:#3a2e18;
+      --green-dot:#28c178; --on-accent:#05312c;
+      --shadow:rgba(0,0,0,.4); --seg-bg:#1b1e24; --seg-active:#2b303a;
+      --dash:#3a4049; --dropbg:#16191e;
+      --danger:#ff8a80; --danger-tint:#3a1f1d; --danger-line:#5a2a26; --on-danger:#3a0d0a;
+      --green-ink:#4ade80; --tip-ink:#99f6e4; --amber-icon:#f2b24c;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  main{max-width:840px;margin:0 auto;padding:18px 16px 28px}
+  svg{flex:0 0 auto}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+  .brand h1{font-size:19px;font-weight:700;letter-spacing:-.2px;margin:0}
+  .tools{display:flex;align-items:center;gap:10px}
+
+  .seg{display:flex;background:var(--seg-bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);font:600 12.5px system-ui;padding:6px 12px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .seg button.active{background:var(--seg-active);color:var(--ink);box-shadow:0 1px 2px var(--shadow)}
+  .themetoggle button{width:34px;height:28px;padding:0}
+  .themetoggle button.active svg{stroke:var(--accent)}
+
+  .iconbtn{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
+
+  .status{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.4}
+  .status code{background:var(--surface);border:1px solid var(--line);padding:3px 7px;border-radius:6px;font-size:13px}
+
+  .conn{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+  .qrframe{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;flex:0 0 auto}
+  .qrframe svg{width:132px;height:132px;display:block}
+  .conntext{flex:1;min-width:220px;display:flex;flex-direction:column;gap:7px}
+  .conntitle{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+  .conndesc{font-size:13px;color:var(--muted);line-height:1.4}
+  .addrrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+  code.addr{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:13px;background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)}
+  .devviz{display:flex;flex-direction:column;align-items:center;gap:4px;padding-left:18px;border-left:1px solid var(--line);flex:0 0 auto}
+  .devviz .d{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+  .pinrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .pinval{font:700 16px ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:.12em;color:var(--ink);background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+  .linkbtn{border:0;background:none;color:var(--accent-ink);font:600 12.5px system-ui;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:2px}
+  .qrpick{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+
+  .chip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .chip .l{display:flex;align-items:center;gap:10px;min-width:0}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .dot.pulse{background:var(--green-dot);box-shadow:0 0 0 4px color-mix(in srgb,var(--green-dot) 20%,transparent)}
+  .chip .t{font-size:14px;font-weight:700}
+  .chip .s{font-size:12px;color:var(--muted)}
+
+  .composer{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:18px}
+  .composer.drop{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .drophint{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:12.5px;font-weight:600;margin-bottom:9px}
+  textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;background:var(--dropbg);color:var(--ink);display:block}
+  textarea::placeholder{color:var(--faint)}
+  .comprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;flex-wrap:wrap}
+  .comprow .l{display:flex;gap:9px;flex-wrap:wrap}
+  .kbd{color:var(--faint);font-size:12px;font-weight:500}
+  #progress{color:var(--accent-ink);font-size:12.5px;font-weight:600}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:600 14px system-ui;cursor:pointer;text-decoration:none}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.sm{height:32px;padding:0 11px;font-size:12.5px;border-radius:8px}
+  .btn.icon{width:32px;height:32px;padding:0;justify-content:center;color:var(--muted)}
+
+  .feedhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .feedhead h2{font-size:15px;font-weight:700;margin:0}
+
+  .list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:12px}
+  .ava{width:44px;height:44px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .ava.text{background:var(--accent-tint);color:var(--accent-ink)}
+  .ava.file{background:var(--sunken);color:var(--muted)}
+  .ava.thumb{padding:0;background:var(--sunken)}
+  .ava.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .cbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .chead{display:flex;align-items:center;gap:8px}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .badge.pc{color:var(--accent-ink);background:var(--accent-tint)}
+  .badge.phone{color:var(--amber);background:var(--amber-tint)}
+  .badge .bd{width:6px;height:6px;border-radius:50%}
+  .time{color:var(--faint);font-size:12px}
+  .ctext{font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  .ctext a{color:var(--accent-ink)}
+  .fname{font-size:14px;font-weight:600;word-break:break-word}
+  .fmeta{color:var(--faint);font-size:12px}
+  .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+
+  .empty{color:var(--muted);text-align:center;padding:34px 0}
+
+  header{flex-wrap:wrap}
+  .tabs button{gap:7px;padding:7px 13px;font-size:13px}
+  .tabs .count{background:var(--accent-tint);color:var(--accent-ink);font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px}
+  .btn.danger{color:var(--danger);border-color:var(--danger-line)}
+  .btn.dangerfill{background:var(--danger);border-color:var(--danger);color:var(--on-danger)}
+
+  .namecard{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+  .namecard label{font-weight:700;font-size:15px}
+  .namecard p{margin:0;color:var(--muted);font-size:13px}
+  .namerow{display:flex;gap:8px}
+  .namerow input,.renamer input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--dropbg);color:var(--ink);font:600 15px system-ui;padding:0 12px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+
+  .devhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .devhead h2{margin:0;font-size:20px}
+  .devhead p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+  #viewDevices .list{margin-bottom:9px}
+  .devrow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:flex;align-items:center;gap:14px}
+  .devrow.self{background:var(--sunken);border-style:dashed;padding:11px 16px}
+  .ava.phone{background:var(--amber-tint);color:var(--amber-icon)}
+  .ava.computer{background:var(--accent-tint);color:var(--accent-ink)}
+  .dname{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;word-break:break-word}
+  .dname .noname{color:var(--muted);font-weight:600}
+  .ddesc{font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dmeta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .dmeta .on{color:var(--green-ink);font-weight:600}
+  .ddot{width:7px;height:7px;border-radius:50%;background:var(--faint);display:inline-block}
+  .dmeta .on .ddot{background:var(--green-dot)}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  .pill{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--sunken);border:1px solid var(--line);padding:2px 8px;border-radius:999px;flex:0 0 auto}
+  .pencil{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .pencil:hover{background:var(--sunken)}
+  .renamer{display:flex;gap:6px;flex-wrap:wrap}
+  .tip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--accent-tint);color:var(--tip-ink);border-radius:12px;padding:11px 16px;font-size:13px;margin-top:6px}
+  .tip .l{display:flex;align-items:center;gap:10px}
+
+  dialog{border:0;border-radius:16px;padding:0;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.3);max-width:min(460px,calc(100vw - 32px))}
+  dialog::backdrop{background:rgba(20,22,26,.45)}
+  .dlg{padding:22px;display:flex;flex-direction:column;gap:14px}
+  .dlghead{display:flex;gap:14px;align-items:flex-start}
+  .dlgicon{width:44px;height:44px;border-radius:12px;background:var(--danger-tint);color:var(--danger);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .dlg h2{margin:0;font-size:18px;word-break:break-word}
+  .dlg p{margin:0;font-size:14px;line-height:1.5}
+  .check{display:flex;gap:11px;align-items:flex-start;background:var(--sunken);border:1px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer}
+  .check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent);flex:0 0 auto}
+  .check span{display:flex;flex-direction:column;gap:2px;font-size:14px}
+  .check span span{font-size:12.5px;color:var(--muted);line-height:1.4}
+  .dlgbtns{display:flex;justify-content:flex-end;gap:10px}
+
+  @media (max-width:560px){
+    .devviz{display:none}
+    .conn{gap:14px}
+    .qrframe{margin:0 auto}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/></svg></div>
+      <h1>Sharly</h1>
+    </div>
+    <nav class="seg tabs" id="tabs" aria-label="Secciones" hidden>
+      <button data-view="share" class="active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Compartir</button>
+      <button data-view="devices"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Dispositivos<span class="count" id="devcount">0</span></button>
+    </nav>
+    <div class="tools">
+      <div class="seg themetoggle" role="group" aria-label="Tema de color">
+        <button id="themeLight" aria-label="Modo claro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button>
+        <button id="themeDark" aria-label="Modo oscuro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5z"/></svg></button>
+      </div>
+      <button class="btn sm" id="qrshow" hidden>Código QR</button>
+      <button class="btn sm primary" id="install" hidden>Instalar app</button>
+    </div>
+  </header>
+
+  <section id="viewShare">
+  <p class="status" id="hint">Conectando…</p>
+
+  <!-- Nombre de este dispositivo (si entró por el QR y aún no tiene) -->
+  <form class="namecard" id="namecard" hidden>
+    <label for="myname">¿Cómo se llama este dispositivo?</label>
+    <p>Así aparecerá en la lista de dispositivos de la PC.</p>
+    <div class="namerow">
+      <input id="myname" maxlength="40" autocomplete="off">
+      <button class="btn primary" type="submit">Guardar</button>
+    </div>
+    <div class="chips" id="mychips">
+      <button type="button" class="btn sm">Mi teléfono</button>
+      <button type="button" class="btn sm">Teléfono de trabajo</button>
+      <button type="button" class="btn sm">Tablet</button>
+    </div>
+  </form>
+
+  <!-- Conexión con QR (en la PC) -->
+  <div class="conn" id="qrbox" hidden>
+    <div class="qrframe" id="qr"></div>
+    <div class="conntext">
+      <div class="conntitle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>
+        Listo para conectar
+      </div>
+      <div class="conndesc">Escanea el código con la cámara de tu teléfono (misma Wi-Fi que esta PC): entra directo, sin escribir nada. Si abres la dirección a mano, te pedirá el PIN.</div>
+      <div class="pinrow">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>PIN de acceso</span>
+        <strong class="pinval" id="pinval">······</strong>
+        <button class="linkbtn" id="pinreset" type="button">Cambiar PIN</button>
+      </div>
+      <div class="addrrow">
+        <code class="addr" id="qrurl"></code>
+        <button class="btn sm" id="copyurl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar</button>
+        <select class="qrpick" id="qrpick" hidden title="Otras direcciones de esta PC"></select>
+        <button class="btn sm" id="qrhide">Ocultar</button>
+      </div>
+    </div>
+    <div class="devviz">
+      <div class="d" style="color:var(--accent-ink)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Esta PC</div>
+      <svg width="20" height="26" viewBox="0 0 20 26" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2v22" stroke-dasharray="2 3"/><path d="M5 8l5-5 5 5M5 18l5 5 5-5" stroke="var(--accent)"/></svg>
+      <div class="d" style="color:var(--amber)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber-dot)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Tu teléfono</div>
+    </div>
+  </div>
+
+  <!-- Conexión compacta (en el teléfono) -->
+  <div class="chip" id="phoneconn" hidden>
+    <div class="l">
+      <span class="dot pulse"></span>
+      <div><div class="t">Conectado a tu PC</div><div class="s">Lo que envíes aparece en ambos lados</div></div>
+    </div>
+    <span class="badge phone"><span class="bd" style="background:var(--amber-dot)"></span>Teléfono</span>
+  </div>
+
+  <!-- Compositor / zona de arrastre -->
+  <div class="composer" id="composer">
+    <div class="drophint" id="drophint">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M20 17v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/></svg>
+      Suelta archivos aquí, pega una captura o escribe un mensaje
+    </div>
+    <textarea id="text" aria-label="Mensaje" placeholder="Escribe o pega un enlace…"></textarea>
+    <div class="comprow">
+      <div class="l">
+        <button class="btn primary" id="send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar</button>
+        <button class="btn" id="pick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a1.5 1.5 0 0 1-2-2l8.5-8.5"/></svg>Adjuntar archivos</button>
+        <input type="file" id="file" multiple hidden>
+      </div>
+      <div class="comprow" style="margin:0;gap:12px">
+        <span id="progress"></span>
+        <span class="kbd" id="kbd">Ctrl + Enter</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="feedhead">
+    <h2>Reciente</h2>
+    <div class="seg" id="filters" role="group" aria-label="Filtro">
+      <button data-f="all" class="active">Todo</button>
+      <button data-f="text">Texto</button>
+      <button data-f="file">Archivos</button>
+    </div>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  </section>
+
+  <!-- Dispositivos conectados (solo en la PC) -->
+  <section id="viewDevices" hidden>
+    <div class="devhead">
+      <div>
+        <h2>Dispositivos conectados</h2>
+        <p>Los que entraron con el PIN o el código QR. Si desvinculas uno, tendrá que volver a entrar.</p>
+      </div>
+      <button class="btn sm danger" id="unlinkAll" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6"/><path d="M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5"/><path d="M13 18l-.5.5a5 5 0 0 1-7-7l.5-.5"/></svg>Desvincular todos</button>
+    </div>
+    <ul class="list">
+      <li class="devrow self">
+        <div class="ava file"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <div class="cbody"><div class="dname">Esta PC</div><div class="dmeta">Siempre tiene acceso, sin PIN. No se puede desvincular.</div></div>
+        <span class="pill">Dueña</span>
+      </li>
+    </ul>
+    <ul class="list" id="devlist"></ul>
+    <div class="tip">
+      <div class="l"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>¿Ves uno que no reconoces? Desvincúlalo y cambia el PIN para que no pueda volver a entrar.</div>
+      <button class="btn sm primary" id="tipPin">Cambiar PIN</button>
+    </div>
+  </section>
+</main>
+
+<!-- Confirmación para desvincular -->
+<dialog id="unlinkDlg" aria-labelledby="dlgTitle">
+  <form method="dialog" class="dlg">
+    <div class="dlghead">
+      <div class="dlgicon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6"/><path d="M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5"/><path d="M13 18l-.5.5a5 5 0 0 1-7-7l.5-.5"/></svg></div>
+      <div><h2 id="dlgTitle"></h2><div class="dmeta" id="dlgMeta"></div></div>
+    </div>
+    <p id="dlgText"></p>
+    <label class="check">
+      <input type="checkbox" id="dlgPin" checked>
+      <span><strong>Cambiar también el PIN</strong><span>Recomendado si no reconoces este dispositivo: así no podrá volver a entrar con el PIN actual. Los demás tendrán que escanear el QR otra vez.</span></span>
+    </label>
+    <div class="dlgbtns">
+      <button class="btn" value="cancel">Cancelar</button>
+      <button class="btn dangerfill" value="ok" id="dlgOk">Desvincular</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const me = isPhone ? 'Teléfono' : 'PC';
+const $ = id => document.getElementById(id);
+let lastJson = '', allItems = [], filter = 'all';
+
+// ---------- Tema claro / oscuro ----------
+// Sin preferencia guardada: sigue al sistema. Con preferencia: manda el interruptor.
+function effectiveTheme(){
+  const s = localStorage.getItem('sharly-theme');
+  if (s) return s;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function applyTheme(){
+  const s = localStorage.getItem('sharly-theme');
+  if (s) document.documentElement.setAttribute('data-theme', s);
+  else document.documentElement.removeAttribute('data-theme');
+  const eff = effectiveTheme();
+  $('themeLight').classList.toggle('active', eff === 'light');
+  $('themeDark').classList.toggle('active', eff === 'dark');
+  $('themeColor').setAttribute('content', eff === 'dark' ? '#121418' : '#0b7d6e');
+}
+$('themeLight').onclick = () => { localStorage.setItem('sharly-theme', 'light'); applyTheme(); };
+$('themeDark').onclick  = () => { localStorage.setItem('sharly-theme', 'dark');  applyTheme(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!localStorage.getItem('sharly-theme')) applyTheme(); });
+applyTheme();
+
+async function loadInfo() {
+  try {
+    const res = await fetch('/api/info');
+    if (res.status === 401) { location.reload(); return; }   // la sesión ya no vale (p. ej. cambió el PIN)
+    const info = await res.json();
+    const rank = u => /\/\/192\.168\./.test(u) ? 0 : /\/\/10\./.test(u) ? 1 : 2;
+    const urls = (info.urls || []).sort((a, b) => rank(a) - rank(b));
+    // El QR y el PIN solo se muestran en la propia PC; el resto ve "Conectado a tu PC".
+    if (!info.local) {
+      $('hint').hidden = true; $('phoneconn').hidden = false;
+      // Entró escaneando el QR y aún no tiene nombre: se lo pedimos una vez.
+      if (info.me && info.me.needsName && $('namecard').hidden) {
+        $('myname').value = /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad'
+          : /Android/.test(navigator.userAgent) ? (/Mobile/.test(navigator.userAgent) ? 'Teléfono Android' : 'Tablet Android') : 'Mi dispositivo';
+        $('namecard').hidden = false;
+      }
+      return;
+    }
+    $('tabs').hidden = false;
+    $('devcount').textContent = info.devices ?? 0;
+    if (!urls.length) {
+      $('hint').hidden = false;
+      $('hint').textContent = 'Esta PC no tiene conexión de red: conéctala a la Wi-Fi para usar Sharly en el teléfono.';
+      $('qrbox').hidden = true; $('qrshow').hidden = true;
+      return;
+    }
+    $('hint').hidden = true;
+    setupQr(urls, info.pin);
+  } catch {
+    $('hint').hidden = false;
+    $('hint').textContent = 'No se pudo contactar con la PC. Reintentando…';
+    setTimeout(loadInfo, 3000);
+  }
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function linkify(s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function size(n) { return n > 1048576 ? (n/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB'; }
+function when(t) { return new Date(t).toLocaleString(); }
+
+// ---------- Código QR (generador propio, sin librerías ni internet) ----------
+// Modo byte, corrección de errores nivel M, versiones 1 a 6 (hasta 104 caracteres; una dirección usa ~26).
+const QR_VERSIONS = [null, [16, 10, 1], [28, 16, 1], [44, 26, 1], [64, 18, 2], [86, 24, 2], [108, 16, 4]]; // [codewords de datos, EC por bloque, bloques]
+
+function rsMul(x, y) {
+  let z = 0;
+  for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; }
+  return z;
+}
+function rsDivisor(degree) {
+  const r = new Array(degree).fill(0); r[degree - 1] = 1;
+  let root = 1;
+  for (let i = 0; i < degree; i++) {
+    for (let j = 0; j < degree; j++) { r[j] = rsMul(r[j], root); if (j + 1 < degree) r[j] ^= r[j + 1]; }
+    root = rsMul(root, 0x02);
+  }
+  return r;
+}
+function rsRemainder(data, divisor) {
+  const r = divisor.map(() => 0);
+  for (const b of data) {
+    const f = b ^ r.shift(); r.push(0);
+    divisor.forEach((c, i) => r[i] ^= rsMul(c, f));
+  }
+  return r;
+}
+
+function qrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  let ver = 1;
+  while (ver < QR_VERSIONS.length && QR_VERSIONS[ver][0] < data.length + 2) ver++;
+  if (ver >= QR_VERSIONS.length) return null;
+  const [dataCw, ecLen, nBlocks] = QR_VERSIONS[ver];
+
+  // Bits: modo byte (0100), longitud (8 bits), datos, terminador y relleno.
+  const bits = [];
+  const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(data.length, 8); data.forEach(b => put(b, 8));
+  put(0, Math.min(4, dataCw * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let pad = 0xEC; cw.length < dataCw; pad ^= 0xEC ^ 0x11) cw.push(pad);
+
+  // Bloques + corrección de errores (Reed-Solomon), intercalados.
+  const per = dataCw / nBlocks, div = rsDivisor(ecLen), blocks = [], ecs = [];
+  for (let b = 0; b < nBlocks; b++) { const blk = cw.slice(b * per, (b + 1) * per); blocks.push(blk); ecs.push(rsRemainder(blk, div)); }
+  const all = [];
+  for (let i = 0; i < per; i++) blocks.forEach(b => all.push(b[i]));
+  for (let i = 0; i < ecLen; i++) ecs.forEach(e => all.push(e[i]));
+
+  // Matriz y patrones fijos.
+  const size = 17 + 4 * ver;
+  const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+  const fn  = Array.from({ length: size }, () => new Array(size).fill(false));
+  const set = (x, y, dark) => { mod[y][x] = dark; fn[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+      if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+    }
+  };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  if (ver > 1) {
+    const c = size - 7;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(c + dx, c + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }
+  const drawFormat = mask => {
+    const d = (0 << 3) | mask;   // nivel M = 00
+    let r = d;
+    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const f = ((d << 10) | r) ^ 0x5412, bit = i => ((f >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+    set(8, size - 8, true);
+  };
+  drawFormat(0);
+
+  // Datos en zigzag.
+  let k = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v;
+      if (!fn[y][x] && k < all.length * 8) { mod[y][x] = ((all[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++; }
+    }
+  }
+
+  // Máscara: se prueba cada una y se queda la de menor penalización.
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x]; };
+  const penalty = () => {
+    let s = 0, dark = 0;
+    for (let a = 0; a < size; a++) {
+      let rr = 1, rc = 1;
+      for (let b = 1; b < size; b++) {
+        if (mod[a][b] === mod[a][b - 1]) { rr++; s += rr === 5 ? 3 : rr > 5 ? 1 : 0; } else rr = 1;
+        if (mod[b][a] === mod[b - 1][a]) { rc++; s += rc === 5 ? 3 : rc > 5 ? 1 : 0; } else rc = 1;
+      }
+    }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (mod[y][x]) dark++;
+      if (x < size - 1 && y < size - 1 && mod[y][x] === mod[y][x + 1] && mod[y][x] === mod[y + 1][x] && mod[y][x] === mod[y + 1][x + 1]) s += 3;
+    }
+    return s + 10 * Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5);
+  };
+  let best = 0, bestScore = Infinity;
+  for (let m = 0; m < 8; m++) {
+    applyMask(m); drawFormat(m);
+    const sc = penalty();
+    if (sc < bestScore) { best = m; bestScore = sc; }
+    applyMask(m);
+  }
+  applyMask(best); drawFormat(best);
+  return mod;
+}
+
+function qrSvg(text) {
+  const m = qrMatrix(text);
+  if (!m) return '';
+  const n = m.length, q = 4;   // q = margen blanco obligatorio
+  let d = '';
+  m.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + q},${y + q}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" role="img" aria-label="Código QR para abrir Sharly">` +
+         `<rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1c1e22"/></svg>`;
+}
+
+function setupQr(urls, pin) {
+  if (!urls.length) { $('qrbox').hidden = true; $('qrshow').hidden = true; return; }
+  // El QR lleva el PIN: quien lo escanea entra directo. La dirección que se copia no lo lleva.
+  const show = url => { $('qr').innerHTML = qrSvg(pin ? `${url}/?pin=${pin}` : url); $('qrurl').textContent = url; };
+  $('pinval').textContent = pin ? pin.slice(0, 3) + ' ' + pin.slice(3) : '—';
+  const pick = $('qrpick');
+  pick.innerHTML = urls.map(u => `<option>${esc(u)}</option>`).join('');
+  pick.hidden = urls.length < 2;
+  pick.onchange = () => show(pick.value);
+  $('copyurl').onclick = () => {
+    copy($('qrurl').textContent);
+    $('copyurl').lastChild.textContent = ' ¡Copiado!';
+    setTimeout(() => $('copyurl').lastChild.textContent = 'Copiar', 1200);
+  };
+  show(urls[0]);
+  const hidden = localStorage.getItem('sharly-qr-hidden') === '1';
+  $('qrbox').hidden = hidden; $('qrshow').hidden = !hidden;
+}
+$('pinreset').onclick = async () => {
+  if (!confirm('¿Cambiar el PIN?\n\nTodos los teléfonos y equipos conectados tendrán que volver a escanear el código QR o escribir el PIN nuevo.')) return;
+  const res = await fetch('/api/pin/reset', { method: 'POST' });
+  if (res.ok) { loadInfo(); loadDevices(); }
+};
+$('qrhide').onclick = () => { localStorage.setItem('sharly-qr-hidden', '1'); $('qrbox').hidden = true; $('qrshow').hidden = false; };
+$('qrshow').onclick = () => { localStorage.removeItem('sharly-qr-hidden'); $('qrbox').hidden = false; $('qrshow').hidden = true; };
+
+// ---------- Iconos del feed ----------
+const IC = {
+  link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  dl:'<path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 19h16"/>',
+  open:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 13v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>',
+  trash:'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/>'
+};
+const svg = (p, sw) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const badge = from => from === 'Teléfono'
+  ? `<span class="badge phone"><span class="bd" style="background:var(--amber-dot)"></span>Teléfono</span>`
+  : `<span class="badge pc"><span class="bd" style="background:var(--teal-dot)"></span>${esc(from || 'PC')}</span>`;
+
+async function refresh() {
+  try {
+    const res = await fetch('/api/items');
+    if (res.status === 401) { location.reload(); return; }   // sesión caducada: el servidor mostrará el PIN
+    const txt = await res.text();
+    if (txt === lastJson) return;
+    lastJson = txt;
+    let items = JSON.parse(txt || '[]');
+    if (!Array.isArray(items)) items = [items];
+    allItems = items.reverse();
+    render();
+  } catch {}
+}
+
+function render() {
+  const list = $('list');
+  const items = allItems.filter(it => filter === 'all' || (filter === 'text' ? it.type === 'text' : it.type !== 'text'));
+  if (!items.length) {
+    const msg = allItems.length ? 'No hay nada en este filtro.' : 'Aún no hay nada. Envía algo desde la PC o el teléfono.';
+    list.innerHTML = `<li class="empty">${msg}</li>`;
+    return;
+  }
+  list.innerHTML = items.map(it => {
+    const head = `<div class="chead">${badge(it.from)}<span class="time">${esc(when(it.time))}</span></div>`;
+    if (it.type === 'text') {
+      return `<li class="card">
+        <div class="ava text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.link}</svg></div>
+        <div class="cbody">${head}
+          <div class="ctext">${linkify(it.text)}</div>
+          <div class="actions"><button class="btn sm" data-copy="${it.id}">${svg(IC.copy)}Copiar</button>
+          <button class="btn sm icon" data-del="${it.id}" aria-label="Borrar">${svg(IC.trash)}</button></div>
+        </div></li>`;
+    }
+    const isImg = (it.mime || '').startsWith('image/');
+    const ava = isImg
+      ? `<a class="ava thumb" href="/f/${it.id}" target="_blank" aria-label="Ver imagen"><img src="/f/${it.id}" loading="lazy" alt=""></a>`
+      : `<div class="ava file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC.file}</svg></div>`;
+    return `<li class="card">${ava}
+      <div class="cbody">${head}
+        <div class="fname">${esc(it.name)}</div>
+        <div class="fmeta">${size(it.size)}${isImg ? ' · Imagen' : ''}</div>
+        <div class="actions">
+          <a class="btn sm primary" href="/f/${it.id}?dl=1" download="${esc(it.name)}">${svg(IC.dl)}Descargar</a>
+          <a class="btn sm icon" href="/f/${it.id}" target="_blank" aria-label="Abrir">${svg(IC.open)}</a>
+          <button class="btn sm icon" data-del="${it.id}" aria-label="Borrar">${svg(IC.trash)}</button>
+        </div>
+      </div></li>`;
+  }).join('');
+  list.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+    const it = allItems.find(i => i.id === b.dataset.copy);
+    copy(it.text); b.innerHTML = svg(IC.copy) + '¡Copiado!'; setTimeout(() => b.innerHTML = svg(IC.copy) + 'Copiar', 1200);
+  });
+  list.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    await fetch('/api/delete?id=' + b.dataset.del, { method: 'POST' }); refresh();
+  });
+}
+
+$('filters').querySelectorAll('button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  $('filters').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  render();
+});
+
+// navigator.clipboard solo funciona en https/localhost; en la red local se usa el método clásico.
+function copy(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+}
+
+async function sendText() {
+  const text = $('text').value.trim();
+  if (!text) return;
+  await fetch('/api/text', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ text, from: me }) });
+  $('text').value = ''; refresh();
+}
+
+function uploadOne(file) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api/file?name=${encodeURIComponent(file.name || 'archivo')}&from=${encodeURIComponent(me)}`);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.upload.onprogress = e => { if (e.lengthComputable) $('progress').textContent = `Subiendo ${file.name}: ${Math.round(e.loaded / e.total * 100)}%`; };
+    xhr.onload = () => xhr.status === 200 ? resolve() : reject(new Error(xhr.status));
+    xhr.onerror = reject;
+    xhr.send(file);
+  });
+}
+async function uploadAll(files) {
+  for (const f of files) {
+    try { await uploadOne(f); } catch { $('progress').textContent = 'Error subiendo ' + f.name; return; }
+  }
+  $('progress').textContent = files.length ? 'Listo ✓' : '';
+  setTimeout(() => $('progress').textContent = '', 2000);
+  refresh();
+}
+
+$('send').onclick = sendText;
+$('text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sendText(); });
+$('pick').onclick = () => $('file').click();
+$('file').onchange = () => { uploadAll([...$('file').files]); $('file').value = ''; };
+
+// Pegar imágenes (p. ej. capturas de pantalla) directamente
+document.addEventListener('paste', e => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) { e.preventDefault(); uploadAll(files.map((f, i) => f.name && f.name !== 'image.png' ? f
+    : new File([f], `captura-${Date.now()}${i ? '-' + i : ''}.png`, { type: f.type }))); }
+});
+
+// Arrastrar y soltar
+const comp = $('composer');
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); comp.classList.add('drop'); }));
+['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) comp.classList.remove('drop'); }));
+document.addEventListener('drop', e => uploadAll([...e.dataTransfer.files]));
+
+// En el teléfono no hay arrastrar ni pegar archivos: ajusta los textos de ayuda.
+if (isPhone) {
+  $('drophint').hidden = true;
+  $('kbd').hidden = true;
+  $('text').placeholder = 'Escribe un mensaje o pega un enlace…';
+} else {
+  $('text').placeholder = 'Escribe un mensaje, pega una captura o arrastra archivos aquí…';
+}
+
+// PWA: el service worker solo funciona en contexto seguro (en la PC vía http://localhost).
+// En el teléfono (http://192.168...) se usa "Agregar a pantalla de inicio" del navegador.
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
+let installEvt = null;
+// En la PC no se ofrece: el acceso directo "Sharly" ya abre la app y además arranca el servidor
+// (una app instalada desde el navegador no lo arranca).
+window.addEventListener('beforeinstallprompt', e => {
+  if (!isPhone) return;
+  e.preventDefault(); installEvt = e; $('install').hidden = false;
+});
+window.addEventListener('appinstalled', () => { $('install').hidden = true; installEvt = null; });
+$('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('install').hidden = true; };
+
+// ---------- Nombre de este dispositivo (tras entrar por el QR) ----------
+$('mychips').querySelectorAll('button').forEach(b => b.onclick = () => { $('myname').value = b.textContent; $('myname').focus(); });
+$('namecard').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const name = $('myname').value.trim();
+  if (!name) { $('myname').focus(); return; }
+  const res = await fetch('/api/me/name', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+  if (res.ok) $('namecard').hidden = true;
+});
+
+// ---------- Pestañas (solo en la PC) ----------
+let view = 'share';
+function showView(v) {
+  view = v;
+  $('viewShare').hidden = v !== 'share';
+  $('viewDevices').hidden = v !== 'devices';
+  $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  if (v === 'devices') loadDevices();
+}
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => showView(b.dataset.view));
+
+// ---------- Dispositivos conectados ----------
+let devices = [], editingId = null;
+const DEV_ICON = {
+  computer: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  tablet: '<rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M11 18h2"/>'
+};
+const PENCIL = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';
+function ago(iso) {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (!(s >= 0)) return '';
+  if (s < 60) return 'Hace un momento';
+  const m = Math.floor(s / 60); if (m < 60) return `Hace ${m} min`;
+  const h = Math.floor(m / 60); if (h < 24) return `Hace ${h} h`;
+  const d = Math.floor(h / 24); return d === 1 ? 'Ayer' : `Hace ${d} días`;
+}
+function since(iso) { const t = new Date(iso); return isNaN(t) ? '' : 'Desde el ' + t.toLocaleDateString('es', { day: 'numeric', month: 'short' }); }
+function devDesc(d) {
+  const what = d.model || ({ computer: 'Computadora', tablet: 'Tablet', phone: 'Teléfono' }[d.kind] || 'Dispositivo');
+  return [what, d.os, d.browser].filter(Boolean).join(' · ');
+}
+
+async function loadDevices() {
+  if ($('tabs').hidden) return;
+  try {
+    const res = await fetch('/api/devices');
+    if (!res.ok) return;
+    devices = (await res.json()).devices || [];
+    $('devcount').textContent = devices.length;
+    if (view === 'devices' && !editingId) renderDevices();
+  } catch {}
+}
+
+function renderDevices() {
+  const list = $('devlist');
+  $('unlinkAll').hidden = devices.length < 2;
+  if (!devices.length) { list.innerHTML = '<li class="empty">Ningún otro dispositivo ha entrado todavía. Escanea el código QR con tu teléfono para conectarlo.</li>'; return; }
+  list.innerHTML = devices.map(d => {
+    const name = d.name ? esc(d.name) : '<span class="noname">Sin nombre</span>';
+    const noModel = (d.kind === 'phone' || d.kind === 'tablet') && !d.model ? '<span class="pill">Modelo no disponible</span>' : '';
+    const status = d.active
+      ? '<span class="on"><span class="ddot"></span> Activo ahora</span>'
+      : `<span><span class="ddot"></span> ${esc(ago(d.lastSeen))}</span>`;
+    return `<li class="devrow">
+      <div class="ava ${d.kind === 'computer' ? 'computer' : 'phone'}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DEV_ICON[d.kind] || DEV_ICON.phone}</svg></div>
+      <div class="cbody">
+        <div class="dname" id="dn-${d.id}">${name}<button class="pencil" data-rename="${d.id}" aria-label="Renombrar ${esc(d.name || d.label)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PENCIL}</svg></button></div>
+        <div class="ddesc">${esc(devDesc(d))}${noModel}</div>
+        <div class="dmeta">${status}<span aria-hidden="true">·</span><span>${esc(since(d.firstSeen))}</span>${d.ip ? `<span aria-hidden="true">·</span><span class="mono">${esc(d.ip)}</span>` : ''}</div>
+      </div>
+      <button class="btn sm danger" data-unlink="${d.id}">Desvincular</button>
+    </li>`;
+  }).join('');
+  list.querySelectorAll('[data-rename]').forEach(b => b.onclick = () => startRename(b.dataset.rename));
+  list.querySelectorAll('[data-unlink]').forEach(b => b.onclick = () => confirmUnlink(devices.find(d => d.id === b.dataset.unlink)));
+}
+
+function startRename(id) {
+  const d = devices.find(x => x.id === id);
+  if (!d) return;
+  editingId = id;
+  const slot = $('dn-' + id);
+  slot.innerHTML = `<form class="renamer"><input maxlength="40" aria-label="Nombre del dispositivo" value="${esc(d.name || '')}" placeholder="${esc(d.label)}">
+    <button class="btn sm primary" type="submit">Guardar</button><button class="btn sm" type="button" data-cancel>Cancelar</button></form>`;
+  const form = slot.querySelector('form'), input = form.querySelector('input');
+  input.focus(); input.select();
+  const done = () => { editingId = null; renderDevices(); };
+  form.querySelector('[data-cancel]').onclick = done;
+  input.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); done(); } });
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const res = await fetch('/api/devices/rename?id=' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: input.value.trim() }) });
+    if (res.ok) { const nd = await res.json(); Object.assign(d, nd); }
+    done();
+  };
+}
+
+function openUnlinkDialog(title, meta, text, onOk) {
+  const dlg = $('unlinkDlg');
+  $('dlgTitle').textContent = title; $('dlgMeta').textContent = meta; $('dlgText').textContent = text;
+  $('dlgPin').checked = true;
+  dlg.returnValue = '';
+  dlg.onclose = () => { if (dlg.returnValue === 'ok') onOk($('dlgPin').checked); };
+  dlg.showModal();
+}
+function confirmUnlink(d) {
+  if (!d) return;
+  openUnlinkDialog(`¿Desvincular «${d.name || d.label}»?`, [devDesc(d), d.ip].filter(Boolean).join(' · '),
+    'Se cerrará su sesión al instante. Para volver a entrar tendrá que escanear el código QR o escribir el PIN.',
+    async changePin => {
+      await fetch('/api/devices/unlink?id=' + encodeURIComponent(d.id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ changePin }) });
+      if (changePin) loadInfo();
+      loadDevices();
+    });
+}
+$('unlinkAll').onclick = () => openUnlinkDialog('¿Desvincular todos los dispositivos?', `${devices.length} dispositivos`,
+  'Se cerrarán todas sus sesiones al instante. Para volver a entrar tendrán que escanear el código QR o escribir el PIN.',
+  async changePin => {
+    await fetch('/api/devices/unlink-all', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ changePin }) });
+    if (changePin) loadInfo();
+    loadDevices();
+  });
+$('tipPin').onclick = () => $('pinreset').onclick();
+
+loadInfo(); refresh();
+setInterval(refresh, 2000);
+setInterval(loadDevices, 5000);
+</script>
+</body>
+</html>

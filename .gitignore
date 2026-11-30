@@ -1,0 +1,12 @@
+# Datos personales de cada PC: NUNCA al repositorio
+# - PIN de acceso y sesiones de los dispositivos
+auth.json
+# - historial de lo enviado
+items.json
+# - archivos recibidos
+inbox/
+# - registro de errores
+app-error.log
+
+# Paquetes generados con empaquetar.bat
+*.zip

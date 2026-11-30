@@ -1,0 +1,9 @@
+# Windows: los .bat y .ps1 siempre con saltos de línea CRLF
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+*.html text
+*.js   text
+*.json text
+*.webmanifest text
+*.png  binary
+*.ico  binary

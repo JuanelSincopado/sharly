@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharly · PIN de acceso</title>
+<meta name="theme-color" content="#0b7d6e" id="themeColor">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+  :root{
+    --bg:#f4f3ef; --surface:#fff; --line:#e5e3dc; --ink:#1c1e22; --muted:#6b7076; --faint:#9a9ea6;
+    --accent:#0b7d6e; --accent-ink:#0a6f62; --accent-tint:#e3f5f1; --on-accent:#fff;
+    --danger:#b3261e; --danger-tint:#fbe9e7; --field:#faf9f6;
+  }
+  :root[data-theme="dark"]{
+    --bg:#121418; --surface:#1b1e24; --line:#2c313a; --ink:#e8eaed; --muted:#9aa0a9; --faint:#6b717b;
+    --accent:#2dd4bf; --accent-ink:#5eead4; --accent-tint:#113b37; --on-accent:#05312c;
+    --danger:#ff8a80; --danger-tint:#3a1f1d; --field:#16191e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121418; --surface:#1b1e24; --line:#2c313a; --ink:#e8eaed; --muted:#9aa0a9; --faint:#6b717b;
+      --accent:#2dd4bf; --accent-ink:#5eead4; --accent-tint:#113b37; --on-accent:#05312c;
+      --danger:#ff8a80; --danger-tint:#3a1f1d; --field:#16191e;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+       font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{width:100%;max-width:380px;display:flex;flex-direction:column;gap:18px}
+  .brand{display:flex;align-items:center;gap:11px;justify-content:center}
+  .logo{width:38px;height:38px;border-radius:11px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+  .brand h1{font-size:21px;font-weight:700;letter-spacing:-.2px;margin:0}
+  form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}
+  .lock{width:44px;height:44px;border-radius:12px;background:var(--accent-tint);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
+  h2{font-size:18px;margin:0}
+  p{margin:0;color:var(--muted);font-size:14px}
+  label{font-size:13px;font-weight:600}
+  input{width:100%;height:58px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);
+        font:700 28px ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:.45em;text-align:center;padding:0 0 0 .45em}
+  input:focus{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
+  input.name{height:48px;font:600 16px system-ui;letter-spacing:normal;text-align:left;padding:0 14px}
+  .sep{height:1px;background:var(--line);margin:2px 0}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chips button{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:600 12.5px system-ui}
+  .small{font-size:12.5px}
+  button{height:48px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:700 15px system-ui;cursor:pointer}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .msg{font-size:13.5px;font-weight:600;border-radius:10px;padding:10px 12px;color:var(--danger);background:var(--danger-tint)}
+  .help{font-size:12.5px;color:var(--faint);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/></svg></div>
+    <h1>Sharly</h1>
+  </div>
+
+  <form id="f" novalidate>
+    <div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <div>
+      <h2>Escribe el PIN de acceso</h2>
+      <p>Lo ves en la PC donde está abierto Sharly, junto al código QR.</p>
+    </div>
+    <label for="pin">PIN de 6 dígitos</label>
+    <input id="pin" name="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" autofocus>
+    <div class="sep"></div>
+    <label for="devname">¿Cómo se llama este dispositivo?</label>
+    <input id="devname" class="name" maxlength="40" autocomplete="off">
+    <div class="chips" id="chips">
+      <button type="button">Mi teléfono</button>
+      <button type="button">Teléfono de trabajo</button>
+      <button type="button">Tablet</button>
+    </div>
+    <p class="small">Así aparecerá en la lista de dispositivos de la PC. Se puede cambiar después.</p>
+    <div class="msg" id="msg" role="alert" hidden></div>
+    <button id="go" type="submit">Entrar</button>
+  </form>
+
+  <div class="help">Si escaneas el código QR de la PC, entras sin escribir el PIN.</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Mismo tema que la app: el elegido en el interruptor, o el del sistema.
+const saved = localStorage.getItem('sharly-theme');
+if (saved) document.documentElement.setAttribute('data-theme', saved);
+const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+$('themeColor').setAttribute('content', dark ? '#121418' : '#0b7d6e');
+
+function show(text) { $('msg').textContent = text; $('msg').hidden = !text; }
+function lockFor(sec) {
+  const mins = Math.max(1, Math.ceil(sec / 60));
+  show(`Demasiados intentos. Espera ${mins} minuto${mins > 1 ? 's' : ''} y vuelve a probar.`);
+  $('go').disabled = true; $('pin').disabled = true;
+  setTimeout(() => { $('go').disabled = false; $('pin').disabled = false; show(''); $('pin').focus(); }, sec * 1000);
+}
+
+const e = new URLSearchParams(location.search).get('e');
+if (e === 'pin') show('El código QR que escaneaste ya no vale (quizá se cambió el PIN). Escríbelo a mano o vuelve a escanear el QR de la PC.');
+if (e === 'locked') lockFor(300);
+if (e) history.replaceState(null, '', '/');
+
+// Nombre sugerido. El navegador no da el nombre real del dispositivo, así que se propone uno
+// a partir del tipo y la persona lo cambia si quiere. El modelo solo llega si el navegador lo
+// comparte (Chrome lo hace únicamente en conexiones seguras).
+const ua = navigator.userAgent;
+const suggested = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad'
+  : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Teléfono Android' : 'Tablet Android')
+  : /Windows/.test(ua) ? 'PC con Windows' : /Mac/.test(ua) ? 'Mac' : 'Mi dispositivo';
+$('devname').value = suggested;
+let model = '';
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+  navigator.userAgentData.getHighEntropyValues(['model']).then(v => {
+    model = (v.model || '').trim();
+    if (model && $('devname').value === suggested) $('devname').value = model;
+  }).catch(() => {});
+}
+$('chips').querySelectorAll('button').forEach(b => b.onclick = () => { $('devname').value = b.textContent; $('devname').focus(); });
+
+// Solo números; muestra "123 456" para que sea fácil de leer.
+$('pin').addEventListener('input', () => {
+  const d = $('pin').value.replace(/\D/g, '').slice(0, 6);
+  $('pin').value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d;
+});
+
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const pin = $('pin').value.replace(/\D/g, '');
+  if (pin.length !== 6) { show('El PIN tiene 6 dígitos.'); return; }
+  $('go').disabled = true;
+  try {
+    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, name: $('devname').value.trim(), model }) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) { location.replace('/'); return; }
+    if (res.status === 429) { lockFor(data.wait || 300); return; }
+    show(data.left ? `PIN incorrecto. Te quedan ${data.left} intento${data.left > 1 ? 's' : ''}.` : 'PIN incorrecto.');
+    $('pin').value = ''; $('pin').focus();
+  } catch {
+    show('No se pudo contactar con la PC. ¿Sigue abierto Sharly?');
+  }
+  $('go').disabled = false;
+});
+</script>
+</body>
+</html>
