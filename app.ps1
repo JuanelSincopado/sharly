@@ -12,6 +12,7 @@ param([switch]$Background, [switch]$Install, [switch]$Package, [int]$Port = 8765
 $ErrorActionPreference = 'Stop'
 $root    = $PSScriptRoot
 $AppName = 'Sharly'   # debe coincidir con el <title> de index.html (así se encuentra su ventana)
+$AppVersion = '1.0.0'
 $AppUrl  = "http://localhost:$Port"
 $LinkName = 'Sharly'   # nombre de los accesos directos
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -37,14 +38,18 @@ function New-SharlyPackage {
         New-Item -ItemType Directory -Force $dir | Out-Null
         foreach ($f in $AppFiles) { Copy-Item (Join-Path $root $f) $dir }
         $leeme = @"
-SHARLY - Envia textos y archivos entre tu PC y tu telefono por la Wi-Fi de casa
+SHARLY $AppVersion - Envia textos y archivos entre tu PC y tu telefono por la Wi-Fi de casa
 ==============================================================================
+https://github.com/JuanelSincopado/sharly
 
 INSTALAR EN ESTA PC
+0. (Recomendado, ANTES de extraer) Clic derecho en Sharly.zip > Propiedades >
+   marca "Desbloquear" > Aceptar. Asi Windows no bloquea los archivos.
 1. Extrae esta carpeta "Sharly" donde quieras dejarla (por ejemplo en Documentos).
    No la dejes dentro del .zip: tiene que estar extraida.
 2. Haz doble clic en "instalar.bat".
    Crea el acceso directo "Sharly" en el Escritorio y en el menu Inicio, y abre la app.
+   Si aparece "Windows protegio su PC": "Mas informacion" > "Ejecutar de todas formas".
 3. Si Windows pregunta por el firewall, permite el acceso en "Redes privadas".
 
 USAR EN EL TELEFONO

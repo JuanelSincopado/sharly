@@ -843,7 +843,9 @@ $('unlinkAll').onclick = () => openUnlinkDialog('¿Desvincular todos los disposi
   });
 $('tipPin').onclick = () => $('pinreset').onclick();
 
-loadInfo(); refresh();
+// La dirección /#dispositivos abre directamente la pestaña de dispositivos (en la PC).
+loadInfo().then(() => { if (location.hash === '#dispositivos' && !$('tabs').hidden) showView('devices'); });
+refresh();
 setInterval(refresh, 2000);
 setInterval(loadDevices, 5000);
 </script>
